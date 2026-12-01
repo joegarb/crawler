@@ -84,18 +84,17 @@ public class Main {
     Thread mainThread = Thread.currentThread();
     Runtime.getRuntime()
         .addShutdownHook(
-            new Thread(
-                () -> {
-                  logger.info("Shutdown requested, finishing in-flight pages...");
-                  mainThread.interrupt();
-                  try {
-                    // Keep the JVM alive while the crawl drains; give up after a bound so a
-                    // stuck fetch cannot block shutdown indefinitely
-                    mainThread.join(Duration.ofSeconds(15));
-                  } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                  }
-                }));
+            new Thread(() -> {
+              logger.info("Shutdown requested, finishing in-flight pages...");
+              mainThread.interrupt();
+              try {
+                // Keep the JVM alive while the crawl drains; give up after a bound so a
+                // stuck fetch cannot block shutdown indefinitely
+                mainThread.join(Duration.ofSeconds(15));
+              } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+              }
+            }));
     new Crawler().crawl();
 
     logger.info("Crawl complete.");

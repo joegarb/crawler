@@ -62,15 +62,14 @@ public class Crawler {
         logger.debug("Claimed URL: {}", frontierUrl.url());
         inFlight.incrementAndGet();
         Worker worker = new Worker(frontierUrl);
-        executor.submit(
-            () -> {
-              try {
-                worker.run();
-              } finally {
-                inFlight.decrementAndGet();
-                permits.release();
-              }
-            });
+        executor.submit(() -> {
+          try {
+            worker.run();
+          } finally {
+            inFlight.decrementAndGet();
+            permits.release();
+          }
+        });
       }
 
       // Clear the interrupt before the executor closes: close() must drain in-flight pages
